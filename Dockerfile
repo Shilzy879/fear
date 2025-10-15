@@ -13,7 +13,7 @@ RUN go mod download
 COPY . .
 
 # Build the application
-RUN go build -o main .
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main .
 
 # Final stage
 FROM alpine:latest
@@ -28,6 +28,9 @@ COPY --from=builder /app/main .
 
 # Copy any data files if needed
 COPY --from=builder /app/*.json ./
+
+# Make the binary executable
+RUN chmod +x ./main
 
 # Expose port (Railway will set PORT env var)
 EXPOSE 8080
